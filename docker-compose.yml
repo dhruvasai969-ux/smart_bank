@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: smartbank-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smartbank
+      MYSQL_USER: smartbank
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the environment}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the environment}
+    ports:
+      - "3306:3306"
+    volumes:
+      - smartbank_mysql:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/views.sql:/docker-entrypoint-initdb.d/02-views.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/03-sample.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  smartbank_mysql:
